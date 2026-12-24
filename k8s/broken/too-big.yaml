@@ -1,0 +1,12 @@
+# Broken on purpose: asks for 16 CPU cores, more than any of our nodes has.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: too-big
+spec:
+  containers:
+    - name: tasks-api
+      image: localhost:5000/tasks-api:1.0.0
+      resources:
+        requests:
+          cpu: "16"

@@ -1,0 +1,10 @@
+# Broken on purpose: a typo in the file name, so the container exits at once.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: crash-loop
+spec:
+  containers:
+    - name: tasks-api
+      image: localhost:5000/tasks-api:1.0.0
+      command: ["node", "src/sever.js"]

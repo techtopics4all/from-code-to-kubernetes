@@ -1,0 +1,5 @@
+# Images named localhost:5000/... are pulled from the registry container.
+mirrors:
+  "localhost:5000":
+    endpoint:
+      - "http://registry:5000"

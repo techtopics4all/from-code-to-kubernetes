@@ -1,0 +1,42 @@
+# A local Kubernetes cluster: k3s with one server and two worker nodes,
+# plus a private image registry, all running in Docker.
+services:
+  registry:
+    image: registry:3
+    ports:
+      - "5000:5000"
+  server:
+    image: rancher/k3s:v1.37.4-k3s1
+    command: server --disable=traefik --node-name=server
+    privileged: true
+    tmpfs: [/run, /var/run]
+    environment:
+      K3S_TOKEN: coderworld-demo
+      K3S_KUBECONFIG_OUTPUT: /output/kubeconfig.yaml
+      K3S_KUBECONFIG_MODE: "666"
+    volumes:
+      - ./output:/output
+      - ./registries.yaml:/etc/rancher/k3s/registries.yaml
+    ports:
+      - "6443:6443"     # the Kubernetes API, for kubectl
+      - "30080:30080"   # our NodePort service
+  worker-1:
+    image: rancher/k3s:v1.37.4-k3s1
+    command: agent --node-name=worker-1
+    privileged: true
+    tmpfs: [/run, /var/run]
+    environment:
+      K3S_URL: https://server:6443
+      K3S_TOKEN: coderworld-demo
+    volumes:
+      - ./registries.yaml:/etc/rancher/k3s/registries.yaml
+  worker-2:
+    image: rancher/k3s:v1.37.4-k3s1
+    command: agent --node-name=worker-2
+    privileged: true
+    tmpfs: [/run, /var/run]
+    environment:
+      K3S_URL: https://server:6443
+      K3S_TOKEN: coderworld-demo
+    volumes:
+      - ./registries.yaml:/etc/rancher/k3s/registries.yaml

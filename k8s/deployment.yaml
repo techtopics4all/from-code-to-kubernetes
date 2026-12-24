@@ -1,0 +1,40 @@
+# A Deployment keeps 3 copies of our pod running, and replaces any that fail.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tasks-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: tasks-api
+  template:                     # the pod to create, again and again
+    metadata:
+      labels:
+        app: tasks-api
+    spec:
+      containers:
+        - name: tasks-api
+          image: localhost:5000/tasks-api:2.0.0
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:           # what the scheduler reserves on a node
+              cpu: 50m
+              memory: 64Mi
+            limits:             # the most it may use
+              memory: 128Mi
+          readinessProbe:       # ready for traffic?
+            httpGet:
+              path: /readyz
+              port: 3000
+            periodSeconds: 2
+          livenessProbe:        # still alive? if not, restart it
+            httpGet:
+              path: /healthz
+              port: 3000
+            periodSeconds: 10
+          lifecycle:
+            preStop:            # before stopping: wait 5 s for traffic to move away
+              sleep:
+                seconds: 5

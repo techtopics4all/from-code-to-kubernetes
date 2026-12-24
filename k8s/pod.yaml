@@ -1,0 +1,13 @@
+# One pod, running one container: our API.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tasks-api
+  labels:
+    app: tasks-api
+spec:
+  containers:
+    - name: tasks-api
+      image: localhost:5000/tasks-api:1.0.0
+      ports:
+        - containerPort: 3000
